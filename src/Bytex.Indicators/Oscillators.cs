@@ -231,6 +231,52 @@ public sealed class Stochastics : Indicator
 }
 
 /// <summary>
+/// Elder Ray: how far buyers pushed the high, and sellers the low, away from
+/// the consensus value of an exponential moving average of the close.
+/// Bull Power is the high minus the EMA, Bear Power the low minus the EMA,
+/// so Bull Power is never below Bear Power and their gap is the bar's range.
+/// </summary>
+public sealed class ElderRay : Indicator
+{
+    private readonly ExponentialMovingAverage _ema;
+
+    /// <summary>The period this indicator is conventionally used with.</summary>
+    public const int DefaultPeriod = 13;
+
+    public ElderRay(int period = DefaultPeriod)
+        : base($"ELDERRAY({period})")
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(period, 1);
+        _ema = new ExponentialMovingAverage(period);
+    }
+
+    public decimal BullPower { get; private set; }
+
+    public decimal BearPower { get; private set; }
+
+    public override void Update(Bar bar) => Update(bar.High.Value, bar.Low.Value, bar.Close.Value);
+
+    public override void UpdateRaw(decimal value) => Update(value, value, value);
+
+    public void Update(decimal high, decimal low, decimal close)
+    {
+        _ema.UpdateRaw(close);
+        HasInputs = true;
+        BullPower = high - _ema.Value;
+        BearPower = low - _ema.Value;
+        IsInitialized = _ema.IsInitialized;
+    }
+
+    public override void Reset()
+    {
+        base.Reset();
+        _ema.Reset();
+        BullPower = 0m;
+        BearPower = 0m;
+    }
+}
+
+/// <summary>
 /// On-balance volume.
 /// </summary>
 public sealed class OnBalanceVolume : Indicator

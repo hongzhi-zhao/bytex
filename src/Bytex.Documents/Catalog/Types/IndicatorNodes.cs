@@ -37,6 +37,10 @@ internal static class IndicatorNodes
             p => new Stochastics(p.Int("k", 14), p.Int("d", 3)),
             new (string, Func<IIndicator, decimal>)[] { ("k", i => ((Stochastics)i).ValueK), ("d", i => ((Stochastics)i).ValueD) },
             P.Int("k", 14), P.Int("d", 3));
+        yield return Multi("ind.elderray", "Elder Ray", "Bull Power and Bear Power: the high and the low measured against an EMA of the close", "Elder Ray {period}",
+            p => new ElderRay(p.Int("period", 13)),
+            new (string, Func<IIndicator, decimal>)[] { ("bull", i => ((ElderRay)i).BullPower), ("bear", i => ((ElderRay)i).BearPower) },
+            P.Int("period", 13));
         yield return Multi("ind.bbands", "Bollinger Bands", "Moving average with standard-deviation bands", "Bollinger {period} × {k}",
             p => new BollingerBands(p.Int("period", 20), p.Dec("k", 2m), PriceTypeOf(p)),
             new (string, Func<IIndicator, decimal>)[] { ("upper", i => ((BollingerBands)i).Upper), ("middle", i => ((BollingerBands)i).Middle), ("lower", i => ((BollingerBands)i).Lower), ("width", i => ((BollingerBands)i).Width) },
@@ -210,6 +214,8 @@ internal static class IndicatorNodes
         ["ind.macd:histogram"] = (PortUnit.Unbounded, null, null),
         ["ind.stoch:k"] = (PortUnit.Percent, 0m, 100m),
         ["ind.stoch:d"] = (PortUnit.Percent, 0m, 100m),
+        ["ind.elderray:bull"] = (PortUnit.Unbounded, null, null),
+        ["ind.elderray:bear"] = (PortUnit.Unbounded, null, null),
         ["ind.bbands:upper"] = (PortUnit.Price, null, null),
         ["ind.bbands:middle"] = (PortUnit.Price, null, null),
         ["ind.bbands:lower"] = (PortUnit.Price, null, null),
