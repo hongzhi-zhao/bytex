@@ -62,6 +62,14 @@ Live history shape tests: **12 passed, 4 failed** (16 cases, 238.5s).
   Both are the venues refusing this network's exit location, not parse
   or shape failures: the requests never reached candle data.
 
+Live instrument shape tests: **20 passed, 9 failed** (29 cases,
+223.8s). The failures are the same two location refusals — Binance
+spot/usdm/coinm (451) and Bybit spot/linear/inverse plus its two
+derivative-field cases (403) — and one Kraken futures case that hit
+the 30-second HttpClient timeout through this network's proxy.
+Everything that could reach its venue passed, including OKX spot and
+swap instrument listings.
+
 An earlier attempt the same day also hit the 30-second HttpClient
 timeout on several venues' instrument listings through this network's
 proxy; on retry the same tests passed, so that was proxy latency, not
